@@ -21,16 +21,18 @@ fi
 src12="/etc/apt/sources.list"                           #-- переменная сорц листа
 src13="/etc/apt/sources.list.d/50-off-deb.sources"      #-- Сорцы дебиана
 sysctlc12="/etc/sysctl.conf"                            #-- переменная сисцтл, куда внесем изменения для твика ядра
-sysctl13="/usr/lib/sysctl.d/50-custom.conf"             #-- DEBIAN 13 - переменная сисцтл, куда внесем изменения для твика ядра
-appinst=(mcedit curl ufw apt-transport-https ca-certificates netcat-openbsd) #-- переменная цикла -- Тут пишем аппсы, БЕЗ запятых, ТОЛЬКО с пробелами и они будут установлены
+sysctl13="/etc/sysctl.d/50-custom.conf"             #-- DEBIAN 13 - переменная сисцтл, куда внесем изменения для твика ядра
+appinst=(mc curl ufw apt-transport-https ca-certificates netcat-openbsd) #-- переменная цикла -- Тут пишем аппсы, БЕЗ запятых, ТОЛЬКО с пробелами и они будут установлены
 hellosh="/etc/profile.d/hello.sh"                       #-- Приветственный скрипт SSH
 motdd="/etc/motd"                                       #-- Это надо очистить
 
 #---------------------------------------
 # sharefolder="/usr/share/customconf/"
-autostscr="/usr/local/bin/autostart.sh"                 #-- переменная для скрипта автообновления
-autoservc="/etc/systemd/system/AutoUpdate.service"      #-- переменная для сервиса автообновления
-autotimer="/etc/systemd/system/AutoUpdate.timer"        #-- переменная для таймера автообновления
+# AutoUpdate.service WAS REMNOVED AND ALL UPDATES SYSTEMS MOVE TO unattended-upgrades
+# WANNA SAVE THIS MOMENT TO HISTORY
+# autostscr="/usr/local/bin/autostart.sh"                 #-- переменная для скрипта автообновления
+# autoservc="/etc/systemd/system/AutoUpdate.service"      #-- переменная для сервиса автообновления
+# autotimer="/etc/systemd/system/AutoUpdate.timer"        #-- переменная для таймера автообновления
 globalserv="/etc/profile.d/50-serv-global.sh"           #-- переменная для глобального вызова иных команд
 #---------------------------------------
 failsrc="/etc/fail2ban/jail.local"                      #-- переменная для создания файла конфигурации fail2ban
@@ -176,7 +178,7 @@ printf "${C_WHITE}Текстовый редактор по умолчанию у
 #============================================================================================================================
 #---------------------------------------------- HELLO SHH --- /etc/profile.d/hello.sh
 #============================================================================================================================
-tee $motdd &>/dev/null/
+tee $motdd &>/dev/null
 tee $hellosh &>/dev/null << 'EOF'
 #!/bin/bash
 #   1 - Clear /etc/motd                => cat /dev/null > /etc/motd
@@ -251,7 +253,6 @@ tee $globalserv &>/dev/null << EOF
 #       - HEHEE -
 #
 #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-# проработать момент отладки. Я пока не придумал, как это должно выглядеть, но заложил функционал на будущее
 #
 export GLOBALSERV="$globalserv"
 export HELLOSH="$hellosh"
@@ -264,62 +265,12 @@ EOF
 #
 #============================================================================================================================
 #======================== ----------------------Автоматизация обновлений
-# Поскольку абсолютно очевиден факт - обычный юзер не будет раз в неделю (и даже раз в год) обновлять систему - автоматизируем
-# совсем без обновлений жить нельзя
-#- создаем скрипт, который послужит точкой выполнения автоапдейта по пути: /usr/local/bin/autostart.sh
-#- autostscr="/usr/local/bin/autostart.sh"
 
-tee $autostscr &>/dev/null << EOF
-#!/bin/bash
-apt update && apt upgrade -y
-apt autoremove -y
-EOF
-#--
-chmod +x $autostscr #-- выдаем права на выполнение
-#============================================================================================================================
-#-- Создаем службу, которая будет выполнять скрипт выше по пути: /etc/systemd/system/AutoUpdate.service 
-#-
-#cat > $autoservc << EOF
-tee $autoservc &>/dev/null << EOF
-[Unit]
-Description=AutoUpdateService
-Wants=AutoUpdate.timer
 
-[Service]
-User=root
-Type=oneshot
-ExecStart="/usr/local/bin/autostart.sh"
 
-[Install]
-WantedBy=multi-user.target
-EOF
-#============================================================================================================================
-#-- Создаем таймер, который будет запускать этот сервис раз в неделю, в 12 часов ночи. Путь: /etc/systemd/system/AutoUpdate.timer
-#-- Поясню - Раз в неделю, значит каждый понедельник, независимо от того, когда таймер был запущен. Если вы впервые запустили его в пятницу, значит,
-#-- он в любом случае будет вновь запущен в понедельник.
 
-#touch $autotimer
-#- autotimer="/etc/systemd/system/AutoUpdate.timer"  
-#cat > $autotimer << EOF
-tee $autotimer &>/dev/null << EOF
-[Unit]
-Description=AutoUpdateTimer
-Requires=AutoUpdate.service
 
-[Timer]
-Unit=AutoUpdate.service
-OnCalendar=weekly
-Persistent=true
 
-[Install]
-WantedBy=timers.target
-EOF
-#
-systemctl daemon-reload
-#-
-systemctl enable AutoUpdate.service
-systemctl enable AutoUpdate.timer
-#-
 #============================================================================================================================
 #============================================= --------- SECURE ------------------------------------------
 #============================================= SYSCTL /etc/sysctl.conf
@@ -430,23 +381,15 @@ fi
 
 # -----------------------  Показываем какие мы крутые, у нас есть логитип
 #
-# сгенерировал тут: https://patorjk.com/software/taag/#p=display&f=Graffiti&t=Type+Something+&x=none&v=4&h=4&w=80&we=false
-
- ██████╗ ██████╗ ███████╗███╗   ██╗    ██╗  ██╗███████╗██╗     ██████╗      ██████╗ ██████╗ ███╗   ███╗███╗   ███╗
-██╔═══██╗██╔══██╗██╔════╝████╗  ██║    ██║  ██║██╔════╝██║     ██╔══██╗    ██╔════╝██╔═══██╗████╗ ████║████╗ ████║
-██║   ██║██████╔╝█████╗  ██╔██╗ ██║    ███████║█████╗  ██║     ██████╔╝    ██║     ██║   ██║██╔████╔██║██╔████╔██║
-██║   ██║██╔═══╝ ██╔══╝  ██║╚██╗██║    ██╔══██║██╔══╝  ██║     ██╔═══╝     ██║     ██║   ██║██║╚██╔╝██║██║╚██╔╝██║
-╚██████╔╝██║     ███████╗██║ ╚████║    ██║  ██║███████╗███████╗██║         ╚██████╗╚██████╔╝██║ ╚═╝ ██║██║ ╚═╝ ██║
- ╚═════╝ ╚═╝     ╚══════╝╚═╝  ╚═══╝    ╚═╝  ╚═╝╚══════╝╚══════╝╚═╝          ╚═════╝ ╚═════╝ ╚═╝     ╚═╝╚═╝     ╚═╝
-                                                                                                                  
+# сгенерировал тут: https://patorjk.com/software/taag/#p=display&f=Graffiti&t=Type+Something+&x=none&v=4&h=4&w=80&we=false                                                                                                        
 
 #==================================================--- Простенькая настройка Fail2Ban
 
 #touch $failsrc 
 #cat > $failsrc << EOF
-tee $sysctl13 &>/dev/null << EOF
+tee $failsrc &>/dev/null << EOF
 [DEFAULT]
-[ssh]
+[sshd]
 findtime = 300
 maxretry = 3
 bantime = 365d

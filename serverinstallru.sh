@@ -326,6 +326,19 @@ tee $sysctl13 &>/dev/null << EOF
 net.core.default_qdisc=fq
 net.ipv4.tcp_congestion_control=bbr
 
+#------------
+# Эти четыре параметра отвечают за размер буферов памяти для сетевых сокетов (в байтах). Они определяют, 
+# сколько данных ядро Linux может временно хранить в оперативной памяти при приеме (r — receive) 
+# и отправке (w — write) трафика до того, как их заберет приложение или уйдут пакеты в сеть.
+
+# RAM - 2GB
+net.core.rmem_max = 8388608
+net.core.wmem_max = 8388608
+net.ipv4.tcp_rmem = 4096 87380 8388608
+net.ipv4.tcp_wmem = 4096 65536 8388608
+
+#------------
+
 #ICMP ingore - option if you want
 # net.ipv4.icmp_ignore_bogus_error_responses = 1
 

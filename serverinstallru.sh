@@ -250,7 +250,8 @@ tee $hellosh &>/dev/null << 'EOF'
 #        Execute in > /etc/profile.d/hello.sh
 #        Tested: Debian 13, but 100% work ANY Linux distribs
 #
-#------------------------ BE CAREFUL TO THIS MOMENT ---------
+#------------------------ BE CAREFUL ON THIS MOMENT ---------
+# TERMINAL CHECK
 # Проверка: запускаемся только если есть SSH-соединение
 # Check the SSH; Display hello.ssh ONLY when you use localhost or network ssh
 #  if [ -z "$SSH_CONNECTION" ] && [ -z "$SSH_TTY" ]; then
@@ -258,11 +259,11 @@ tee $hellosh &>/dev/null << 'EOF'
 #      exit 0
 #  fi
 #
-# In somes linux-distrib's, this script can be broke sudo and Plasma-GUI
+# In somes linux-distrib's, this section can be broke sudo -i and Plasma-GUI
 # If you broke yours GUI, try sudo mcedit\nano, and edit this file:
 # sudo mcedit /etc/profile.d/hello.sh
-# delete or use #
-#------------------------ BE CAREFUL TO THIS MOMENT ^^^------
+# delete or use # on TERMINAL CHECK section, save and try use root again
+#------------------------ BE CAREFUL ON THIS MOMENT ^^^------
 C_YELLOW="\033[93m"
 C_WHITE="\e[1;37m"
 C_RESET="\033[0m"

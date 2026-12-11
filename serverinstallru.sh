@@ -368,8 +368,8 @@ net.ipv4.ip_local_port_range=1024 65535
 net.ipv4.tcp_fin_timeout = 30
 net.ipv4.tcp_tw_reuse = 1
 
-# Защита от Small SYN flood
-# Defence from a Small SYN flood
+# включает динамическое определение MTU (Path MTU Discovery)
+# Enable dynamic identification of MTU 
 net.ipv4.tcp_mtu_probing = 1
 EOF
 

@@ -60,29 +60,61 @@ vercheck=$(cat /etc/debian_version 2>/dev/null | tr -d ' ' | head -n1)
 
 
 #SYSCTL VARIANTS FOR BBR
-#       #1GB RAM
+# ONLY TCP CAP
+##############################
+#   DO NOT USE FOT !!! UDP !!! - Xray like server NO!
+#############################
+#       #1GB RAM - 4mb cap
 #       net.core.rmem_max = 4194304
 #       net.core.wmem_max = 4194304
 #       net.ipv4.tcp_rmem = 4096 87380 4194304
 #       net.ipv4.tcp_wmem = 4096 65536 4194304
 #       
-#       #2GB RAM
+#       #2GB RAM - 8mb cap
 #       net.core.rmem_max = 8388608
 #       net.core.wmem_max = 8388608
 #       net.ipv4.tcp_rmem = 4096 87380 8388608
 #       net.ipv4.tcp_wmem = 4096 65536 8388608
 #       
-#       #4GB RAM
+#       #4GB RAM - 16mb cap
 #       net.core.rmem_max = 16777216
 #       net.core.wmem_max = 16777216
 #       net.ipv4.tcp_rmem = 4096 87380 16777216
 #       net.ipv4.tcp_wmem = 4096 65536 16777216
 #       
-#       #8GB RAM
+#       #8GB RAM - 32mb cap
 #       net.core.rmem_max = 33554432
 #       net.core.wmem_max = 33554432
 #       net.ipv4.tcp_rmem = 4096 131072 33554432
 #       net.ipv4.tcp_wmem = 4096 131072 33554432
+#--------------------------------------------------
+# TCP + UDP CAPS - THIS IS FOR XRAY-LIKE SERVERS
+# 1GB RAM, ALL connections LIMIT ~256 МБ
+#       
+#       net.ipv4.tcp_mem = 16384 32768 65536
+#       net.ipv4.udp_mem = 16384 32768 65536
+#       net.ipv4.udp_rmem_min = 8192
+#       net.ipv4.udp_wmem_min = 8192
+#       
+#       # 2GB RAM, ALL CONNECTIONS LIMIT ~512 MB
+#       net.ipv4.tcp_mem = 16384 32768 65536
+#       net.ipv4.udp_mem = 16384 32768 65536
+#       net.ipv4.udp_rmem_min = 8192
+#       net.ipv4.udp_wmem_min = 8192
+#       
+#       # 4GB RAM, ALL CONNECTIONS LIMIT ~1 GB
+#       net.ipv4.tcp_mem = 65536 131072 262144
+#       net.ipv4.udp_mem = 65536 131072 262144
+#       net.ipv4.udp_rmem_min = 16384
+#       net.ipv4.udp_wmem_min = 16384
+#       
+#       # 8GB RAM, ALL CONNECTIONS LIMIT ~2 GB
+#       net.ipv4.tcp_mem = 131072 262144 524288
+#       net.ipv4.udp_mem = 131072 262144 524288
+#       net.ipv4.udp_rmem_min = 16384
+#       net.ipv4.udp_wmem_min = 16384
+
+
 
 #----------------------- FILES
 

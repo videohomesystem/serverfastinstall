@@ -4,6 +4,14 @@ if [[ $EUID -ne 0 ]]; then
    exit 1
 fi
 # printf "${C_RED} text ${C_RESET}\n"
+C_RED="\033[91m"
+C_YELLOW="\033[93m"
+C_WHITE="\e[1;37m"
+C_RESET="\033[0m"
+#       ${C_RED}
+#       ${C_YELLOW}
+#       ${C_WHITE}
+#       ${C_RESET}
 #============================================================================================================================
 # RU --------------------- Скрипт делает основные действительно важные вещи, далее - сами.
 # А че делаем?
@@ -25,7 +33,6 @@ sysctl13="/etc/sysctl.d/50-custom.conf"             #-- DEBIAN 13 - переме
 appinst=(mc curl ufw apt-transport-https ca-certificates netcat-openbsd) #-- переменная цикла -- Тут пишем аппсы, БЕЗ запятых, ТОЛЬКО с пробелами и они будут установлены
 hellosh="/etc/profile.d/hello.sh"                       #-- Приветственный скрипт SSH
 motdd="/etc/motd"                                       #-- Это надо очистить
-
 #---------------------------------------
 # sharefolder="/usr/share/customconf/"
 # AutoUpdate.service WAS REMNOVED AND ALL UPDATES SYSTEMS MOVE TO unattended-upgrades
@@ -50,14 +57,33 @@ vercheck=$(cat /etc/debian_version 2>/dev/null | tr -d ' ' | head -n1)
 #        -e	существует ли что угодно (файл, каталог, симлинк)
 #        -s	файл существует и не пустой
 #        -L	существует ли символическая ссылка
-C_RED="\033[91m"
-C_YELLOW="\033[93m"
-C_WHITE="\e[1;37m"
-C_RESET="\033[0m"
-#       ${C_RED}
-#       ${C_YELLOW}
-#       ${C_WHITE}
-#       ${C_RESET}
+
+
+#SYSCTL VARIANTS FOR BBR
+#       #1GB RAM
+#       net.core.rmem_max = 4194304
+#       net.core.wmem_max = 4194304
+#       net.ipv4.tcp_rmem = 4096 87380 4194304
+#       net.ipv4.tcp_wmem = 4096 65536 4194304
+#       
+#       #2GB RAM
+#       net.core.rmem_max = 8388608
+#       net.core.wmem_max = 8388608
+#       net.ipv4.tcp_rmem = 4096 87380 8388608
+#       net.ipv4.tcp_wmem = 4096 65536 8388608
+#       
+#       #4GB RAM
+#       net.core.rmem_max = 16777216
+#       net.core.wmem_max = 16777216
+#       net.ipv4.tcp_rmem = 4096 87380 16777216
+#       net.ipv4.tcp_wmem = 4096 65536 16777216
+#       
+#       #8GB RAM
+#       net.core.rmem_max = 33554432
+#       net.core.wmem_max = 33554432
+#       net.ipv4.tcp_rmem = 4096 131072 33554432
+#       net.ipv4.tcp_wmem = 4096 131072 33554432
+
 #----------------------- FILES
 
 # hellosh="/etc/profile.d/hello.sh"  

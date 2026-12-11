@@ -28,8 +28,7 @@ C_RESET="\033[0m"
 #============================================================================================================================
 src12="/etc/apt/sources.list"                           #-- переменная сорц листа
 src13="/etc/apt/sources.list.d/50-off-deb.sources"      #-- Сорцы дебиана
-sysctlc12="/etc/sysctl.conf"                            #-- переменная сисцтл, куда внесем изменения для твика ядра
-sysctl13="/etc/sysctl.d/50-custom.conf"             #-- DEBIAN 13 - переменная сисцтл, куда внесем изменения для твика ядра
+sysctl="/etc/sysctl.d/50-custom.conf"                   #--переменная сисцтл, куда внесем изменения для твика ядра
 appinst=(mc curl ufw apt-transport-https ca-certificates netcat-openbsd) #-- переменная цикла -- Тут пишем аппсы, БЕЗ запятых, ТОЛЬКО с пробелами и они будут установлены
 hellosh="/etc/profile.d/hello.sh"                       #-- Приветственный скрипт SSH
 motdd="/etc/motd"                                       #-- Это надо очистить
@@ -60,6 +59,10 @@ vercheck=$(cat /etc/debian_version 2>/dev/null | tr -d ' ' | head -n1)
 
 
 #SYSCTL VARIANTS FOR BBR
+# Эти четыре параметра отвечают за размер буферов памяти для сетевых сокетов (в байтах). Они определяют, 
+# сколько данных ядро Linux может временно хранить в оперативной памяти при приеме (r — receive) 
+# и отправке (w — write) трафика до того, как их заберет приложение или уйдут пакеты в сеть.
+
 # ONLY TCP CAP
 ##############################
 #   DO NOT USE FOT !!! UDP !!! - Xray like server NO!
@@ -331,48 +334,14 @@ EOF
 
 #============================================================================================================================
 #============================================= --------- SECURE ------------------------------------------
-#============================================= SYSCTL /etc/sysctl.conf
+#============================================= SYSCTL /usr/lib/sysctl.d/
 #
 #------------------------- чрезвычайно важный твик ядра для сервера, --== ЗНАЧИТЕЛЬНО! ==-- Увеличивает пропускную способность. 
 
-#sysctlc12="/etc/sysctl.conf" 
-
-if [[ "$vercheck" == 12.* ]]; then
-# BBR enable
-# BBR - современный алгоритм Google, увеличивает пропускную способность на 20-40% при высоких задержках
-# BBR - modern google algorithm, incrased bandwitch of network over 20-40%, under high latency conditions
-echo "net.core.default_qdisc=fq" >> $sysctlc12 
-echo "net.ipv4.tcp_congestion_control=bbr" >> $sysctlc12
-
-#ICMP ingore - optional
-# echo "net.ipv4.icmp_ignore_bogus_error_responses=1" >> $sysctlc12
-
-# block SYN-flood Attack
-# Protects against DDoS attacks rich in TCP connections
-echo "net.ipv4.tcp_syncookies = 1" >> $sysctlc12
-echo "net.ipv4.tcp_max_syn_backlog = 4096" >> $sysctlc12
-echo "net.ipv4.tcp_synack_retries = 3" >> $sysctlc12
-
-# mitm route attack 
-# Запрещает маршрутизацию через ваш сервер (source routing)
-# Forbid routing throught your server (source routing)
-echo "net.ipv4.conf.all.accept_source_route = 0" >> $sysctlc12
-echo "net.ipv4.conf.default.accept_source_route = 0" >> $sysctlc12
-
-# ipv6 disable
-echo "# net.ipv6.conf.all.disable_ipv6 = 1" >> $sysctlc12
-echo "# net.ipv6.conf.default.disable_ipv6 = 1" >> $sysctlc12
-echo "# net.ipv6.conf.lo.disable_ipv6 = 1" >> $sysctlc12
-#
-#printf "${C_WHITE} Изменения systemctl $vercheck внесены  ${C_RESET}"
-sysctl -p
-
-elif [[ "$vercheck" == 13.* ]]; then
-
- [ -f $sysctl13 ] || touch $sysctl13 | printf "${C_WHITE} Настройка sysctl для ${vercheck}${C_RESET}\n"
+printf "${C_WHITE} Настройка sysctl ${C_RESET}\n"
  
-# sysctl13="/usr/lib/sysctl.d/50-custom.conf"
-tee $sysctl13 &>/dev/null << EOF
+# sysctl="/usr/lib/sysctl.d/50-custom.conf"
+tee $sysctl &>/dev/null << EOF
 #
 #       The small Sysctl debian tweaks
 #       Небольшие sysctl твики
@@ -412,14 +381,16 @@ net.ipv4.tcp_synack_retries = 3
 net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.conf.default.accept_source_route = 0
 
-#------- DO NOTE DISABLE IPV6 HERE
+#------- DO NOTE DISABLE !!!
 #
-# ipv6 disable 
+#   ipv6 disable 
 #   net.ipv6.conf.all.disable_ipv6 = 1
 #   net.ipv6.conf.default.disable_ipv6 = 1
 #   net.ipv6.conf.lo.disable_ipv6 = 1
 #
-#------- DO NOTE DISABLE IPV6 HERE
+#------- DO NOTE DISABLE !!!
+#       Better - block ipv6 INcoming on the firewall
+#
 
 net.ipv4.conf.all.accept_redirects = 0
 net.ipv4.conf.default.accept_redirects = 0
@@ -442,13 +413,16 @@ net.ipv4.tcp_tw_reuse = 1
 # включает динамическое определение MTU (Path MTU Discovery)
 # Enable dynamic identification of MTU 
 net.ipv4.tcp_mtu_probing = 1
+
+# отключает сброс окна перегрузки (CWND) до начального размера после периода простоя TCP-соединения
+net.ipv4.tcp_slow_start_after_idle = 0
 EOF
 
-#printf "${C_WHITE} Изменения systemctl $vercheck внесены ${C_RESET}"
-sysctl --load $sysctl13
-else
-    printf "${C_RED} \nSystemctl Не был сконфигурирован${C_RESET} \n"
-fi
+printf "${C_WHITE} Изменения sysctl внесены ${C_RESET}"
+sysctl --load $sysctl
+
+#    printf "${C_RED} \nSystemctl Не был сконфигурирован${C_RESET} \n"
+
 
 # -----------------------  Показываем какие мы крутые, у нас есть логитип
 #
